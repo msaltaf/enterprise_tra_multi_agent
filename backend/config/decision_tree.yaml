@@ -1,0 +1,253 @@
+questions:
+  - id: "org_info"
+    question: "What is your organization name?"
+    type: "text"
+    required: true
+    help_text: "Please provide the full legal name of your organization"
+    validation:
+      min_length: 2
+
+  - id: "industry"
+    question: "What industry does your organization operate in?"
+    type: "select"
+    required: true
+    options:
+      - value: "financial"
+        label: "Financial Services"
+      - value: "healthcare"
+        label: "Healthcare"
+      - value: "technology"
+        label: "Technology"
+      - value: "retail"
+        label: "Retail"
+      - value: "manufacturing"
+        label: "Manufacturing"
+      - value: "government"
+        label: "Government"
+      - value: "other"
+        label: "Other"
+    help_text: "Select the primary industry that best describes your organization"
+
+  - id: "data_classification"
+    question: "What types of sensitive data does your organization handle?"
+    type: "multiselect"
+    required: true
+    options:
+      - value: "pii"
+        label: "Personally Identifiable Information (PII)"
+      - value: "financial"
+        label: "Financial Data"
+      - value: "health"
+        label: "Protected Health Information (PHI)"
+      - value: "ip"
+        label: "Intellectual Property"
+      - value: "confidential"
+        label: "Confidential Business Information"
+      - value: "none"
+        label: "No sensitive data"
+    help_text: "Select all types of sensitive data that apply to your organization"
+
+  - id: "compliance_requirements"
+    question: "What compliance frameworks or regulations does your organization need to adhere to?"
+    type: "multiselect"
+    required: false
+    options:
+      - value: "gdpr"
+        label: "GDPR (General Data Protection Regulation)"
+      - value: "ccpa"
+        label: "CCPA (California Consumer Privacy Act)"
+      - value: "hipaa"
+        label: "HIPAA (Health Insurance Portability and Accountability Act)"
+      - value: "pci_dss"
+        label: "PCI DSS (Payment Card Industry Data Security Standard)"
+      - value: "sox"
+        label: "SOX (Sarbanes-Oxley Act)"
+      - value: "iso_27001"
+        label: "ISO 27001"
+      - value: "nist"
+        label: "NIST Cybersecurity Framework"
+      - value: "none"
+        label: "No specific compliance requirements"
+    help_text: "Select all compliance frameworks that apply to your organization"
+
+  - id: "system_description"
+    question: "Please describe the key technology systems and infrastructure in your organization."
+    type: "textarea"
+    required: true
+    help_text: "Provide details about your main applications, databases, cloud services, and network infrastructure"
+    validation:
+      min_length: 50
+
+  - id: "risk_tolerance"
+    question: "What is your organization's risk tolerance level?"
+    type: "select"
+    required: true
+    options:
+      - value: "low"
+        label: "Low - Prefer maximum security controls"
+      - value: "medium"
+        label: "Medium - Balance between security and usability"
+      - value: "high"
+        label: "High - Prioritize business agility over strict controls"
+    help_text: "This helps us recommend appropriate security measures"
+
+  - id: "previous_incidents"
+    question: "Has your organization experienced any significant security incidents in the past 2 years?"
+    type: "select"
+    required: true
+    options:
+      - value: "yes"
+        label: "Yes"
+      - value: "no"
+        label: "No"
+      - value: "unsure"
+        label: "Unsure"
+    help_text: "Security incidents include data breaches, ransomware attacks, unauthorized access, etc."
+
+  - id: "incident_details"
+    question: "Please provide brief details about the most significant security incident."
+    type: "textarea"
+    required: false
+    conditions:
+      - question_id: "previous_incidents"
+        operator: "equals"
+        value: "yes"
+    help_text: "Include what happened, impact, and lessons learned"
+    validation:
+      min_length: 20
+
+  - id: "security_team"
+    question: "Does your organization have a dedicated security team or personnel?"
+    type: "select"
+    required: true
+    options:
+      - value: "dedicated_team"
+        label: "Yes, dedicated security team"
+      - value: "part_time"
+        label: "Yes, part-time security responsibilities"
+      - value: "external"
+        label: "Rely on external security services"
+      - value: "none"
+        label: "No dedicated security resources"
+
+  - id: "security_budget"
+    question: "What is your annual security budget range?"
+    type: "select"
+    required: true
+    options:
+      - value: "under_50k"
+        label: "Under $50,000"
+      - value: "50k_200k"
+        label: "$50,000 - $200,000"
+      - value: "200k_500k"
+        label: "$200,000 - $500,000"
+      - value: "500k_1m"
+        label: "$500,000 - $1,000,000"
+      - value: "over_1m"
+        label: "Over $1,000,000"
+      - value: "unsure"
+        label: "Unsure"
+
+  - id: "cloud_usage"
+    question: "What cloud services does your organization use?"
+    type: "multiselect"
+    required: false
+    options:
+      - value: "aws"
+        label: "Amazon Web Services (AWS)"
+      - value: "azure"
+        label: "Microsoft Azure"
+      - value: "gcp"
+        label: "Google Cloud Platform (GCP)"
+      - value: "on_premise"
+        label: "On-premise only"
+      - value: "hybrid"
+        label: "Hybrid cloud/on-premise"
+      - value: "other"
+        label: "Other cloud providers"
+
+  - id: "remote_access"
+    question: "How do employees typically access organizational systems?"
+    type: "multiselect"
+    required: true
+    options:
+      - value: "vpn"
+        label: "VPN (Virtual Private Network)"
+      - value: "rdp"
+        label: "Remote Desktop Protocol (RDP)"
+      - value: "ssh"
+        label: "SSH (Secure Shell)"
+      - value: "web_portal"
+        label: "Web portals"
+      - value: "mobile_apps"
+        label: "Mobile applications"
+      - value: "direct_access"
+        label: "Direct network access"
+
+  - id: "backup_strategy"
+    question: "What is your current backup and disaster recovery strategy?"
+    type: "textarea"
+    required: true
+    help_text: "Describe your backup frequency, retention policies, and disaster recovery procedures"
+    validation:
+      min_length: 30
+
+  - id: "third_party_risk"
+    question: "Do you assess security risks from third-party vendors and partners?"
+    type: "select"
+    required: true
+    options:
+      - value: "formal_process"
+        label: "Yes, formal assessment process"
+      - value: "ad_hoc"
+        label: "Yes, on ad-hoc basis"
+      - value: "planned"
+        label: "Planned but not yet implemented"
+      - value: "no"
+        label: "No third-party risk assessment"
+
+  - id: "training_program"
+    question: "What security awareness training do you provide to employees?"
+    type: "multiselect"
+    required: true
+    options:
+      - value: "annual_training"
+        label: "Annual security awareness training"
+      - value: "phishing_simulation"
+        label: "Phishing simulation exercises"
+      - value: "role_based"
+        label: "Role-based security training"
+      - value: "new_hire"
+        label: "New hire security orientation"
+      - value: "none"
+        label: "No formal security training"
+
+  - id: "monitoring"
+    question: "What security monitoring and alerting systems do you have in place?"
+    type: "textarea"
+    required: false
+    help_text: "Describe your SIEM, log monitoring, intrusion detection, and alerting systems"
+
+  - id: "assessment_goals"
+    question: "What are your primary goals for this Technology Risk Assessment?"
+    type: "multiselect"
+    required: true
+    options:
+      - value: "compliance"
+        label: "Meet compliance requirements"
+      - value: "risk_mitigation"
+        label: "Identify and mitigate security risks"
+      - value: "improve_posture"
+        label: "Improve overall security posture"
+      - value: "vendor_assessment"
+        label: "Support vendor security assessments"
+      - value: "insurance_requirements"
+        label: "Meet cyber insurance requirements"
+      - value: "incident_response"
+        label: "Improve incident response capabilities"
+
+  - id: "additional_concerns"
+    question: "Are there any specific security concerns or areas you'd like us to focus on?"
+    type: "textarea"
+    required: false
+    help_text: "Please describe any particular areas of concern or focus for this assessment"

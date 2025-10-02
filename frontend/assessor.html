@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRA Assessment Review - Assessor Interface</title>
+    
+    <!-- Alpine.js for reactive components -->
+    <script defer src="https://unpkg.com/alpinejs@3.13.5/dist/cdn.min.js"></script>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Custom styles -->
+    <style>
+        .assessment-section {
+            border-left: 4px solid #e5e7eb;
+            transition: border-color 0.3s ease;
+        }
+        
+        .assessment-section:hover {
+            border-left-color: #3b82f6;
+        }
+        
+        .rating-star {
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+        
+        .rating-star:hover,
+        .rating-star.active {
+            color: #fbbf24;
+        }
+        
+        .control-tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            background-color: #dbeafe;
+            color: #1e40af;
+            margin: 0.125rem;
+        }
+        
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .status-submitted { background-color: #dbeafe; color: #1e40af; }
+        .status-under-review { background-color: #e0e7ff; color: #5b21b6; }
+        .status-sent-back { background-color: #fecaca; color: #dc2626; }
+        .status-finalized { background-color: #d1fae5; color: #065f46; }
+        
+        .action-button {
+            transition: all 0.3s ease;
+        }
+        
+        .action-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.35s;
+            transform-origin: 50% 50%;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <div x-data="assessorInterface()" x-init="init()" class="min-h-screen">
+        
+        <!-- Header -->
+        <header class="bg-white shadow-sm border-b border-gray-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center py-4">
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900">TRA Assessment Review</h1>
+                        <p class="text-sm text-gray-600">Technology Risk Assessment - Assessor Interface</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="text-sm text-gray-600">
+                            Assessment ID: <span x-text="assessmentId" class="font-mono font-semibold"></span>
+                        </div>
+                        <div class="status-badge" 
+                             :class="'status-' + (assessment?.current_state || 'submitted')"
+                             x-text="formatStatus(assessment?.current_state)"></div>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Loading State -->
+        <div x-show="loading" class="flex items-center justify-center py-12">
+            <div class="text-center">
+                <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+                <p class="text-gray-600">Loading assessment...</p>
+            </div>
+        </div>
+        
+        <!-- Error State -->
+        <div x-show="error" class="max-w-4xl mx-auto px-4 py-8">
+            <div class="bg-red-50 border border-red-200 rounded-lg p-6 text-center">
+                <svg class="mx-auto h-12 w-12 text-red-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                </svg>
+                <h3 class="text-lg font-semibold text-red-800 mb-2">Assessment Not Found</h3>
+                <p class="text-red-600" x-text="errorMessage"></p>
+                <button @click="retryLoad()" class="mt-4 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition-colors">
+                    Retry
+                </button>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div x-show="!loading && !error && assessment" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            
+            <!-- Assessment Overview -->
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200 mb-8">
+                <div class="p-6">
+                    <div class="flex items-start justify-between mb-6">
+                        <div class="flex-1">
+                            <h2 class="text-xl font-semibold text-gray-900 mb-2" x-text="assessment?.title || 'Technology Risk Assessment'"></h2>
+                            <p class="text-gray-600 mb-4" x-text="assessment?.description || 'No description provided'"></p>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="text-sm font-medium text-gray-500">Requestor</label>
+                                    <p class="text-sm text-gray-900" x-text="assessment?.requestor_name || 'Unknown'"></p>
+                                    <p class="text-xs text-gray-500" x-text="assessment?.requestor_email || ''"></p>
+                                </div>
+                                <div>
+                                    <label class="text-sm font-medium text-gray-500">Technology Type</label>
+                                    <p class="text-sm text-gray-900" x-text="assessment?.technology_type || 'Not specified'"></p>
+                                </div>
+                                <div>
+                                    <label class="text-sm font-medium text-gray-500">Submitted</label>
+                                    <p class="text-sm text-gray-900" x-text="formatDate(assessment?.submitted_at)"></p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Progress Circle -->
+                        <div class="flex-shrink-0 ml-6">
+                            <div class="relative w-20 h-20">
+                                <svg class="w-20 h-20 progress-ring">
+                                    <circle cx="40" cy="40" r="36" stroke="#e5e7eb" stroke-width="8" fill="transparent"></circle>
+                                    <circle cx="40" cy="40" r="36" stroke="#3b82f6" stroke-width="8" fill="transparent"
+                                            class="progress-ring-circle"
+                                            :stroke-dasharray="226"
+                                            :stroke-dashoffset="226 - (226 * (assessment?.completion_percentage || 0) / 100)"></circle>
+                                </svg>
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <span class="text-sm font-semibold text-gray-700" x-text="(assessment?.completion_percentage || 0) + '%'"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Assessment Questions and Answers -->
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200 mb-8">
+                <div class="p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-6">Assessment Details</h3>
+                    
+                    <div x-show="Object.keys(assessment?.answers || {}).length === 0" class="text-center py-8 text-gray-500">
+                        No answers provided yet.
+                    </div>
+                    
+                    <div class="space-y-6">
+                        <template x-for="[questionId, answer] in Object.entries(assessment?.answers || {})" :key="questionId">
+                            <div class="assessment-section pl-4 py-4">
+                                <div class="flex items-start justify-between mb-2">
+                                    <h4 class="font-medium text-gray-900" x-text="getQuestionText(questionId)"></h4>
+                                    <button @click="toggleQuestionFeedback(questionId)" 
+                                            class="text-sm text-blue-600 hover:text-blue-800">
+                                        <span x-text="questionFeedback[questionId] ? 'Hide Feedback' : 'Add Feedback'"></span>
+                                    </button>
+                                </div>
+                                
+                                <div class="bg-gray-50 rounded-lg p-4 mb-3">
+                                    <p class="text-gray-800" x-text="answer"></p>
+                                </div>
+                                
+                                <!-- Question-specific feedback -->
+                                <div x-show="questionFeedback[questionId]" class="mt-3">
+                                    <textarea x-model="review.question_feedback[questionId]"
+                                              :placeholder="'Feedback for: ' + getQuestionText(questionId)"
+                                              rows="3"
+                                              class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"></textarea>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Review Form -->
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200 mb-8">
+                <div class="p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-6">Assessment Review</h3>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <!-- Left Column: Ratings and Controls -->
+                        <div class="space-y-6">
+                            <!-- Risk Rating -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Risk Rating</label>
+                                <div class="flex items-center space-x-2">
+                                    <template x-for="i in 5" :key="i">
+                                        <button @click="review.risk_rating = i" 
+                                                class="rating-star text-2xl"
+                                                :class="{ 'active': i <= (review.risk_rating || 0) }">
+                                            ★
+                                        </button>
+                                    </template>
+                                    <span class="ml-3 text-sm text-gray-600">
+                                        <span x-text="review.risk_rating || 0"></span>/5
+                                        <span x-text="getRiskLabel(review.risk_rating)" class="ml-2 font-medium"></span>
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <!-- Completeness Rating -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Completeness Rating</label>
+                                <div class="flex items-center space-x-2">
+                                    <template x-for="i in 5" :key="i">
+                                        <button @click="review.completeness_rating = i" 
+                                                class="rating-star text-2xl"
+                                                :class="{ 'active': i <= (review.completeness_rating || 0) }">
+                                            ★
+                                        </button>
+                                    </template>
+                                    <span class="ml-3 text-sm text-gray-600">
+                                        <span x-text="review.completeness_rating || 0"></span>/5
+                                        <span x-text="getCompletenessLabel(review.completeness_rating)" class="ml-2 font-medium"></span>
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <!-- Recommended Controls -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Recommended Security Controls</label>
+                                <div class="space-y-2">
+                                    <template x-for="control in availableControls" :key="control">
+                                        <label class="flex items-center">
+                                            <input type="checkbox" 
+                                                   :value="control"
+                                                   x-model="review.recommended_controls"
+                                                   class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                                            <span class="ml-2 text-sm text-gray-700" x-text="control"></span>
+                                        </label>
+                                    </template>
+                                </div>
+                                
+                                <!-- Selected Controls Display -->
+                                <div x-show="review.recommended_controls.length > 0" class="mt-3">
+                                    <p class="text-sm font-medium text-gray-700 mb-2">Selected Controls:</p>
+                                    <div class="flex flex-wrap">
+                                        <template x-for="control in review.recommended_controls" :key="control">
+                                            <span class="control-tag" x-text="control"></span>
+                                        </template>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Right Column: Comments -->
+                        <div class="space-y-6">
+                            <!-- Overall Comment -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Overall Assessment Comment</label>
+                                <textarea x-model="review.overall_comment"
+                                          placeholder="Provide your overall assessment of this technology risk evaluation..."
+                                          rows="6"
+                                          class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"></textarea>
+                            </div>
+                            
+                            <!-- Send Back Comment (conditional) -->
+                            <div x-show="reviewAction === 'send_back'">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Send Back Feedback</label>
+                                <textarea x-model="review.send_back_comment"
+                                          placeholder="Explain what needs to be addressed before the assessment can be approved..."
+                                          rows="4"
+                                          class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"></textarea>
+                                <p class="text-sm text-gray-500 mt-1">This feedback will be visible to the requestor when they check their assessment status.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+                <div class="p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-6">Review Actions</h3>
+                    
+                    <div class="flex flex-wrap gap-4">
+                        <!-- Save Draft -->
+                        <button @click="saveReview()" 
+                                :disabled="saving"
+                                class="action-button bg-gray-600 hover:bg-gray-700 disabled:bg-gray-400 text-white px-6 py-3 rounded-lg font-medium transition-colors">
+                            <span x-show="!saving">💾 Save Draft</span>
+                            <span x-show="saving">Saving...</span>
+                        </button>
+                        
+                        <!-- Send Back -->
+                        <button @click="reviewAction = 'send_back'; submitReview('send_back')" 
+                                :disabled="saving || !review.send_back_comment"
+                                class="action-button bg-yellow-600 hover:bg-yellow-700 disabled:bg-gray-400 text-white px-6 py-3 rounded-lg font-medium transition-colors">
+                            <span x-show="!saving">↩️ Send Back for Updates</span>
+                            <span x-show="saving && reviewAction === 'send_back'">Sending Back...</span>
+                        </button>
+                        
+                        <!-- Approve -->
+                        <button @click="reviewAction = 'approve'; submitReview('approve')" 
+                                :disabled="saving || !review.overall_comment"
+                                class="action-button bg-green-600 hover:bg-green-700 disabled:bg-gray-400 text-white px-6 py-3 rounded-lg font-medium transition-colors">
+                            <span x-show="!saving">✅ Approve Assessment</span>
+                            <span x-show="saving && reviewAction === 'approve'">Approving...</span>
+                        </button>
+                        
+                        <!-- Finalize -->
+                        <button @click="reviewAction = 'finalize'; submitReview('finalize')" 
+                                :disabled="saving || !review.overall_comment || !review.risk_rating"
+                                class="action-button bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white px-6 py-3 rounded-lg font-medium transition-colors">
+                            <span x-show="!saving">🏁 Finalize Assessment</span>
+                            <span x-show="saving && reviewAction === 'finalize'">Finalizing...</span>
+                        </button>
+                    </div>
+                    
+                    <div class="mt-4 text-sm text-gray-600">
+                        <p><strong>Save Draft:</strong> Save your progress without changing the assessment status.</p>
+                        <p><strong>Send Back:</strong> Return to requestor with feedback for updates.</p>
+                        <p><strong>Approve:</strong> Mark as approved but allow further edits.</p>
+                        <p><strong>Finalize:</strong> Complete the assessment (no further changes allowed).</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Success/Error Messages -->
+            <div x-show="successMessage" class="fixed bottom-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg">
+                <p x-text="successMessage"></p>
+            </div>
+            
+            <div x-show="errorMessage" class="fixed bottom-4 right-4 bg-red-500 text-white px-6 py-3 rounded-lg shadow-lg">
+                <p x-text="errorMessage"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function assessorInterface() {
+            return {
+                // State
+                loading: true,
+                error: false,
+                saving: false,
+                assessmentId: '',
+                token: '',
+                
+                // Data
+                assessment: null,
+                review: {
+                    overall_comment: '',
+                    risk_rating: null,
+                    completeness_rating: null,
+                    recommended_controls: [],
+                    send_back_comment: '',
+                    question_feedback: {}
+                },
+                
+                // UI State
+                reviewAction: '',
+                questionFeedback: {},
+                successMessage: '',
+                errorMessage: '',
+                
+                // Available security controls
+                availableControls: [
+                    'Access Control and Authentication',
+                    'Data Encryption (at rest and in transit)',
+                    'Network Security Controls',
+                    'Logging and Monitoring',
+                    'Incident Response Procedures',
+                    'Data Backup and Recovery',
+                    'Vulnerability Management',
+                    'Security Awareness Training',
+                    'Third-party Risk Management',
+                    'Compliance Monitoring',
+                    'API Security Controls',
+                    'Container Security',
+                    'Cloud Security Configuration',
+                    'Privacy Controls',
+                    'Business Continuity Planning'
+                ],
+                
+                init() {
+                    this.parseUrlParams();
+                    this.loadAssessment();
+                },
+                
+                parseUrlParams() {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    this.assessmentId = window.location.pathname.split('/').pop();
+                    this.token = urlParams.get('token');
+                    
+                    if (!this.assessmentId || !this.token) {
+                        this.error = true;
+                        this.errorMessage = 'Invalid assessment link. Please check the URL.';
+                        this.loading = false;
+                    }
+                },
+                
+                async loadAssessment() {
+                    try {
+                        const response = await fetch(`/api/assessor/assessment/${this.assessmentId}?token=${this.token}`);
+                        
+                        if (!response.ok) {
+                            throw new Error(`Assessment not found or invalid token (${response.status})`);
+                        }
+                        
+                        const data = await response.json();
+                        this.assessment = data.assessment;
+                        
+                        // Load existing review if available
+                        if (data.existing_review) {
+                            this.review = { ...this.review, ...data.existing_review };
+                        }
+                        
+                        this.loading = false;
+                        
+                    } catch (error) {
+                        console.error('Error loading assessment:', error);
+                        this.error = true;
+                        this.errorMessage = error.message;
+                        this.loading = false;
+                    }
+                },
+                
+                async saveReview() {
+                    this.saving = true;
+                    try {
+                        const response = await fetch(`/api/assessor/assessment/${this.assessmentId}/review`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                token: this.token,
+                                action: 'save_draft',
+                                review: this.review
+                            })
+                        });
+                        
+                        if (!response.ok) {
+                            throw new Error('Failed to save review');
+                        }
+                        
+                        this.showSuccess('Review saved successfully');
+                        
+                    } catch (error) {
+                        console.error('Error saving review:', error);
+                        this.showError('Failed to save review: ' + error.message);
+                    } finally {
+                        this.saving = false;
+                    }
+                },
+                
+                async submitReview(action) {
+                    // Validation
+                    if (action === 'send_back' && !this.review.send_back_comment.trim()) {
+                        this.showError('Please provide feedback for sending back the assessment');
+                        return;
+                    }
+                    
+                    if ((action === 'approve' || action === 'finalize') && !this.review.overall_comment.trim()) {
+                        this.showError('Please provide an overall comment');
+                        return;
+                    }
+                    
+                    if (action === 'finalize' && !this.review.risk_rating) {
+                        this.showError('Please provide a risk rating before finalizing');
+                        return;
+                    }
+                    
+                    this.saving = true;
+                    try {
+                        const response = await fetch(`/api/assessor/assessment/${this.assessmentId}/review`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                token: this.token,
+                                action: action,
+                                review: this.review
+                            })
+                        });
+                        
+                        if (!response.ok) {
+                            throw new Error('Failed to submit review');
+                        }
+                        
+                        const result = await response.json();
+                        
+                        // Update assessment status
+                        this.assessment.current_state = result.new_state;
+                        
+                        // Show success message
+                        const actionMessages = {
+                            'send_back': 'Assessment sent back to requestor with feedback',
+                            'approve': 'Assessment approved successfully',
+                            'finalize': 'Assessment finalized successfully'
+                        };
+                        
+                        this.showSuccess(actionMessages[action]);
+                        
+                        // Disable form if finalized
+                        if (action === 'finalize') {
+                            this.disableForm();
+                        }
+                        
+                    } catch (error) {
+                        console.error('Error submitting review:', error);
+                        this.showError('Failed to submit review: ' + error.message);
+                    } finally {
+                        this.saving = false;
+                        this.reviewAction = '';
+                    }
+                },
+                
+                retryLoad() {
+                    this.error = false;
+                    this.loading = true;
+                    this.loadAssessment();
+                },
+                
+                toggleQuestionFeedback(questionId) {
+                    this.questionFeedback[questionId] = !this.questionFeedback[questionId];
+                    
+                    // Initialize feedback if not exists
+                    if (this.questionFeedback[questionId] && !this.review.question_feedback[questionId]) {
+                        this.review.question_feedback[questionId] = '';
+                    }
+                },
+                
+                getQuestionText(questionId) {
+                    // This would normally come from the decision tree or API
+                    // For now, return a formatted version of the question ID
+                    return questionId.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+                },
+                
+                formatStatus(status) {
+                    const statusMap = {
+                        'submitted': 'Submitted',
+                        'under_review': 'Under Review',
+                        'sent_back': 'Sent Back',
+                        'finalized': 'Finalized'
+                    };
+                    return statusMap[status] || status;
+                },
+                
+                formatDate(dateString) {
+                    if (!dateString) return 'Not available';
+                    return new Date(dateString).toLocaleDateString([], {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+                },
+                
+                getRiskLabel(rating) {
+                    const labels = {
+                        1: '(Very Low)',
+                        2: '(Low)',
+                        3: '(Medium)',
+                        4: '(High)',
+                        5: '(Very High)'
+                    };
+                    return labels[rating] || '';
+                },
+                
+                getCompletenessLabel(rating) {
+                    const labels = {
+                        1: '(Incomplete)',
+                        2: '(Needs Work)',
+                        3: '(Adequate)',
+                        4: '(Good)',
+                        5: '(Excellent)'
+                    };
+                    return labels[rating] || '';
+                },
+                
+                showSuccess(message) {
+                    this.successMessage = message;
+                    setTimeout(() => {
+                        this.successMessage = '';
+                    }, 5000);
+                },
+                
+                showError(message) {
+                    this.errorMessage = message;
+                    setTimeout(() => {
+                        this.errorMessage = '';
+                    }, 5000);
+                },
+                
+                disableForm() {
+                    // This would disable all form inputs
+                    // For now, we'll just show a message
+                    this.showSuccess('Assessment is now finalized and cannot be modified');
+                }
+            };
+        }
+    </script>
+</body>
+</html>
