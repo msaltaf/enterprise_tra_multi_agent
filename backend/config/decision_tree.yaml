@@ -1,3 +1,44 @@
+# Technology Risk Assessment Decision Tree with Risk Areas
+# Enhanced for multi-risk-area workflow support
+
+# Risk Areas Definition
+risk_areas:
+  - id: "data_security"
+    name: "Data Security"
+    description: "Data protection, encryption, access controls, and data lifecycle management"
+    icon: "🔒"
+    questions: ["data_classification", "encryption_at_rest", "encryption_in_transit", "access_controls", "data_retention"]
+    
+  - id: "infrastructure_security"
+    name: "Infrastructure Security"
+    description: "Network security, server hardening, vulnerability management, and monitoring"
+    icon: "🛡️"
+    questions: ["network_segmentation", "vulnerability_scanning", "patch_management", "monitoring_logging", "incident_response"]
+    
+  - id: "application_security"
+    name: "Application Security" 
+    description: "Secure coding, authentication, authorization, and application testing"
+    icon: "🔐"
+    questions: ["authentication_methods", "authorization_model", "secure_coding", "security_testing", "api_security"]
+    
+  - id: "compliance_governance"
+    name: "Compliance & Governance"
+    description: "Regulatory compliance, policy management, and governance frameworks"
+    icon: "📋"
+    questions: ["compliance_requirements", "policy_framework", "governance_structure", "audit_trail", "documentation"]
+    
+  - id: "business_continuity"
+    name: "Business Continuity"
+    description: "Disaster recovery, backup strategies, and operational resilience"
+    icon: "🔄"
+    questions: ["backup_strategy", "disaster_recovery", "business_impact", "recovery_objectives", "testing_procedures"]
+    
+  - id: "vendor_risk"
+    name: "Vendor & Third-Party Risk"
+    description: "Third-party assessments, vendor management, and supply chain security"
+    icon: "🤝"
+    questions: ["vendor_assessment", "third_party_access", "supply_chain", "contract_security", "vendor_monitoring"]
+
 questions:
   - id: "org_info"
     question: "What is your organization name?"
@@ -251,3 +292,442 @@ questions:
     type: "textarea"
     required: false
     help_text: "Please describe any particular areas of concern or focus for this assessment"
+
+  # Data Security Risk Area Questions
+  - id: "encryption_at_rest"
+    risk_area: "data_security"
+    question: "How is sensitive data encrypted when stored (at rest)?"
+    type: "multiselect"
+    required: true
+    options:
+      - value: "database_encryption"
+        label: "Database-level encryption"
+      - value: "file_encryption"
+        label: "File system encryption"
+      - value: "application_encryption"
+        label: "Application-level encryption"
+      - value: "cloud_encryption"
+        label: "Cloud provider encryption"
+      - value: "none"
+        label: "No encryption at rest"
+    help_text: "Select all encryption methods used for data at rest"
+
+  - id: "encryption_in_transit"
+    risk_area: "data_security"
+    question: "How is data protected during transmission (in transit)?"
+    type: "multiselect"
+    required: true
+    options:
+      - value: "tls_ssl"
+        label: "TLS/SSL encryption"
+      - value: "vpn"
+        label: "VPN connections"
+      - value: "secure_protocols"
+        label: "Secure protocols (SFTP, HTTPS)"
+      - value: "end_to_end"
+        label: "End-to-end encryption"
+      - value: "none"
+        label: "No encryption in transit"
+    help_text: "Select all methods used to protect data in transit"
+
+  - id: "access_controls"
+    risk_area: "data_security"
+    question: "What access control mechanisms are implemented for sensitive data?"
+    type: "multiselect"
+    required: true
+    options:
+      - value: "rbac"
+        label: "Role-Based Access Control (RBAC)"
+      - value: "mfa"
+        label: "Multi-Factor Authentication"
+      - value: "privileged_access"
+        label: "Privileged Access Management"
+      - value: "data_classification"
+        label: "Data classification-based access"
+      - value: "least_privilege"
+        label: "Principle of least privilege"
+    help_text: "Select all access control methods in use"
+
+  - id: "data_retention"
+    risk_area: "data_security"
+    question: "What data retention and disposal policies are in place?"
+    type: "textarea"
+    required: true
+    help_text: "Describe your data retention periods, disposal methods, and compliance with regulations"
+
+  # Infrastructure Security Risk Area Questions
+  - id: "network_segmentation"
+    risk_area: "infrastructure_security"
+    question: "How is your network segmented to protect critical systems?"
+    type: "multiselect"
+    required: true
+    options:
+      - value: "vlans"
+        label: "VLANs (Virtual LANs)"
+      - value: "firewalls"
+        label: "Firewalls between segments"
+      - value: "dmz"
+        label: "DMZ for external-facing systems"
+      - value: "micro_segmentation"
+        label: "Micro-segmentation"
+      - value: "zero_trust"
+        label: "Zero Trust Architecture"
+      - value: "none"
+        label: "No network segmentation"
+    help_text: "Select all network segmentation methods in use"
+
+  - id: "vulnerability_scanning"
+    risk_area: "infrastructure_security"
+    question: "What vulnerability management processes are in place?"
+    type: "multiselect"
+    required: true
+    options:
+      - value: "automated_scanning"
+        label: "Automated vulnerability scanning"
+      - value: "penetration_testing"
+        label: "Regular penetration testing"
+      - value: "security_assessments"
+        label: "Third-party security assessments"
+      - value: "continuous_monitoring"
+        label: "Continuous security monitoring"
+      - value: "none"
+        label: "No vulnerability management"
+    help_text: "Select all vulnerability management activities performed"
+
+  - id: "patch_management"
+    risk_area: "infrastructure_security"
+    question: "Describe your patch management process for systems and applications."
+    type: "textarea"
+    required: true
+    help_text: "Include patch testing procedures, deployment timelines, and emergency patching processes"
+
+  - id: "monitoring_logging"
+    risk_area: "infrastructure_security"
+    question: "What security monitoring and logging capabilities are implemented?"
+    type: "multiselect"
+    required: true
+    options:
+      - value: "siem"
+        label: "SIEM (Security Information and Event Management)"
+      - value: "log_aggregation"
+        label: "Centralized log aggregation"
+      - value: "real_time_alerts"
+        label: "Real-time security alerts"
+      - value: "behavioral_analysis"
+        label: "User behavior analytics"
+      - value: "threat_hunting"
+        label: "Proactive threat hunting"
+    help_text: "Select all monitoring and logging systems in use"
+
+  - id: "incident_response"
+    risk_area: "infrastructure_security"
+    question: "Do you have a formal incident response plan and team?"
+    type: "select"
+    required: true
+    options:
+      - value: "comprehensive_plan"
+        label: "Comprehensive incident response plan with dedicated team"
+      - value: "basic_plan"
+        label: "Basic incident response procedures"
+      - value: "informal_process"
+        label: "Informal incident handling process"
+      - value: "none"
+        label: "No incident response plan"
+    help_text: "Select the level of incident response capability"
+
+  # Application Security Risk Area Questions
+  - id: "authentication_methods"
+    risk_area: "application_security"
+    question: "What authentication methods are implemented in your applications?"
+    type: "multiselect"
+    required: true
+    options:
+      - value: "sso"
+        label: "Single Sign-On (SSO)"
+      - value: "mfa"
+        label: "Multi-Factor Authentication"
+      - value: "oauth"
+        label: "OAuth/OpenID Connect"
+      - value: "ldap_ad"
+        label: "LDAP/Active Directory"
+      - value: "biometric"
+        label: "Biometric authentication"
+      - value: "basic_password"
+        label: "Basic username/password"
+    help_text: "Select all authentication methods used across applications"
+
+  - id: "authorization_model"
+    risk_area: "application_security"
+    question: "How is authorization and access control managed within applications?"
+    type: "textarea"
+    required: true
+    help_text: "Describe role-based access, permission models, and authorization frameworks"
+
+  - id: "secure_coding"
+    risk_area: "application_security"
+    question: "What secure coding practices are followed in application development?"
+    type: "multiselect"
+    required: true
+    options:
+      - value: "code_reviews"
+        label: "Mandatory code reviews"
+      - value: "static_analysis"
+        label: "Static code analysis tools"
+      - value: "secure_frameworks"
+        label: "Secure development frameworks"
+      - value: "input_validation"
+        label: "Input validation and sanitization"
+      - value: "owasp_guidelines"
+        label: "OWASP security guidelines"
+    help_text: "Select all secure coding practices implemented"
+
+  - id: "security_testing"
+    risk_area: "application_security"
+    question: "What security testing is performed on applications?"
+    type: "multiselect"
+    required: true
+    options:
+      - value: "dast"
+        label: "Dynamic Application Security Testing (DAST)"
+      - value: "sast"
+        label: "Static Application Security Testing (SAST)"
+      - value: "penetration_testing"
+        label: "Application penetration testing"
+      - value: "dependency_scanning"
+        label: "Dependency vulnerability scanning"
+      - value: "manual_testing"
+        label: "Manual security testing"
+    help_text: "Select all security testing methods used"
+
+  - id: "api_security"
+    risk_area: "application_security"
+    question: "How are APIs secured and protected?"
+    type: "multiselect"
+    required: true
+    options:
+      - value: "api_gateway"
+        label: "API Gateway with security controls"
+      - value: "rate_limiting"
+        label: "Rate limiting and throttling"
+      - value: "api_authentication"
+        label: "API key/token authentication"
+      - value: "input_validation"
+        label: "API input validation"
+      - value: "encryption"
+        label: "API traffic encryption"
+    help_text: "Select all API security measures implemented"
+
+  # Compliance & Governance Risk Area Questions
+  - id: "policy_framework"
+    risk_area: "compliance_governance"
+    question: "What information security policies and procedures are documented?"
+    type: "multiselect"
+    required: true
+    options:
+      - value: "security_policy"
+        label: "Information Security Policy"
+      - value: "data_governance"
+        label: "Data Governance Policy"
+      - value: "access_management"
+        label: "Access Management Procedures"
+      - value: "incident_response_policy"
+        label: "Incident Response Policy"
+      - value: "vendor_management"
+        label: "Vendor Management Policy"
+    help_text: "Select all documented policies and procedures"
+
+  - id: "governance_structure"
+    risk_area: "compliance_governance"
+    question: "What governance structure exists for information security?"
+    type: "textarea"
+    required: true
+    help_text: "Describe security committees, roles and responsibilities, and reporting structures"
+
+  - id: "audit_trail"
+    risk_area: "compliance_governance"
+    question: "How are security-related activities logged and audited?"
+    type: "multiselect"
+    required: true
+    options:
+      - value: "access_logging"
+        label: "User access logging"
+      - value: "change_management"
+        label: "Change management tracking"
+      - value: "compliance_monitoring"
+        label: "Compliance monitoring"
+      - value: "audit_reports"
+        label: "Regular audit reports"
+      - value: "forensic_capabilities"
+        label: "Digital forensics capabilities"
+    help_text: "Select all audit trail capabilities"
+
+  - id: "documentation"
+    risk_area: "compliance_governance"
+    question: "How is security documentation maintained and updated?"
+    type: "textarea"
+    required: true
+    help_text: "Describe documentation standards, review processes, and update procedures"
+
+  # Business Continuity Risk Area Questions
+  - id: "backup_strategy"
+    risk_area: "business_continuity"
+    question: "What backup strategies are implemented for critical data and systems?"
+    type: "multiselect"
+    required: true
+    options:
+      - value: "automated_backups"
+        label: "Automated regular backups"
+      - value: "offsite_storage"
+        label: "Offsite backup storage"
+      - value: "cloud_backups"
+        label: "Cloud-based backups"
+      - value: "encryption"
+        label: "Encrypted backup storage"
+      - value: "testing"
+        label: "Regular backup testing"
+    help_text: "Select all backup strategies in use"
+
+  - id: "disaster_recovery"
+    risk_area: "business_continuity"
+    question: "Do you have a disaster recovery plan and alternate processing sites?"
+    type: "textarea"
+    required: true
+    help_text: "Describe disaster recovery procedures, alternate sites, and recovery capabilities"
+
+  - id: "business_impact"
+    risk_area: "business_continuity"
+    question: "Have you conducted a business impact analysis for critical systems?"
+    type: "select"
+    required: true
+    options:
+      - value: "comprehensive_bia"
+        label: "Comprehensive business impact analysis completed"
+      - value: "partial_bia"
+        label: "Partial business impact analysis"
+      - value: "informal_assessment"
+        label: "Informal impact assessment"
+      - value: "none"
+        label: "No business impact analysis"
+    help_text: "Select the level of business impact analysis performed"
+
+  - id: "recovery_objectives"
+    risk_area: "business_continuity"
+    question: "What are your Recovery Time Objectives (RTO) and Recovery Point Objectives (RPO)?"
+    type: "textarea"
+    required: true
+    help_text: "Specify RTO and RPO for critical business systems and processes"
+
+  - id: "testing_procedures"
+    risk_area: "business_continuity"
+    question: "How often do you test your business continuity and disaster recovery plans?"
+    type: "select"
+    required: true
+    options:
+      - value: "quarterly"
+        label: "Quarterly testing"
+      - value: "annually"
+        label: "Annual testing"
+      - value: "irregular"
+        label: "Irregular testing"
+      - value: "none"
+        label: "No formal testing"
+    help_text: "Select the frequency of continuity plan testing"
+
+  # Vendor & Third-Party Risk Area Questions
+  - id: "vendor_assessment"
+    risk_area: "vendor_risk"
+    question: "What security assessment process exists for vendors and third parties?"
+    type: "multiselect"
+    required: true
+    options:
+      - value: "security_questionnaires"
+        label: "Security questionnaires and assessments"
+      - value: "penetration_testing"
+        label: "Third-party penetration testing"
+      - value: "compliance_verification"
+        label: "Compliance certification verification"
+      - value: "onsite_assessments"
+        label: "On-site security assessments"
+      - value: "continuous_monitoring"
+        label: "Continuous vendor monitoring"
+    help_text: "Select all vendor assessment methods used"
+
+  - id: "third_party_access"
+    risk_area: "vendor_risk"
+    question: "How is third-party access to your systems and data controlled?"
+    type: "multiselect"
+    required: true
+    options:
+      - value: "vpn_access"
+        label: "VPN-based access controls"
+      - value: "privileged_access"
+        label: "Privileged access management"
+      - value: "time_limited"
+        label: "Time-limited access permissions"
+      - value: "monitoring"
+        label: "Third-party activity monitoring"
+      - value: "segregated_access"
+        label: "Segregated vendor access environments"
+    help_text: "Select all third-party access control methods"
+
+  - id: "supply_chain"
+    risk_area: "vendor_risk"
+    question: "How do you assess and manage supply chain security risks?"
+    type: "textarea"
+    required: true
+    help_text: "Describe supply chain risk assessment processes and security requirements"
+
+  - id: "contract_security"
+    risk_area: "vendor_risk"
+    question: "Are security requirements included in vendor contracts?"
+    type: "multiselect"
+    required: true
+    options:
+      - value: "security_clauses"
+        label: "Standard security contract clauses"
+      - value: "sla_requirements"
+        label: "Security SLA requirements"
+      - value: "incident_notification"
+        label: "Incident notification requirements"
+      - value: "audit_rights"
+        label: "Right to audit provisions"
+      - value: "data_protection"
+        label: "Data protection requirements"
+    help_text: "Select all security-related contract provisions"
+
+  - id: "vendor_monitoring"
+    risk_area: "vendor_risk"
+    question: "How do you monitor ongoing vendor security performance?"
+    type: "textarea"
+    required: true
+    help_text: "Describe vendor monitoring processes, performance metrics, and review procedures"
+
+# Workflow Configuration
+workflows:
+  assessment_creation:
+    initial_questions: ["org_info", "industry", "system_description"]
+    risk_area_identification: true
+    allow_multiple_risk_areas: true
+    
+  risk_area_management:
+    completion_criteria:
+      - all_required_questions_answered: true
+      - minimum_questions_per_area: 3
+      - evidence_provided: false  # Optional evidence upload
+    
+    transitions:
+      draft_to_inprogress: ["org_info", "industry"]
+      inprogress_to_completed: "all_risk_areas_complete"
+      completed_to_submitted: "user_confirmation"
+      
+  question_flow:
+    presentation_mode: "sequential"  # or "grouped_by_risk_area"
+    allow_skip: true
+    require_justification_for_skip: true
+    enable_rag_suggestions: true
+    
+  rag_integration:
+    knowledge_base_id: "UT3FFG6K49"
+    suggestion_confidence_threshold: 0.7
+    fallback_to_manual: true
+    user_acceptance_required: true

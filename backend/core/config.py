@@ -2,7 +2,6 @@
 Configuration settings for TRA system - Simplified version without SES
 """
 
-import os
 from typing import Optional
 from pydantic_settings import BaseSettings
 
@@ -25,13 +24,14 @@ class Settings(BaseSettings):
     dynamodb_region: str = "ap-southeast-2"
     
     # S3 Configuration
-    s3_bucket_name: str = "tra-system-documents"
+    s3_bucket_name: str = "bhp-tra-agent-docs-poc"
     s3_region: str = "ap-southeast-2"
     
     # Bedrock Configuration
     bedrock_region: str = "ap-southeast-2"
-    # Model: Claude 3.5 Sonnet (using APAC cross-region inference profile)
-    bedrock_model_id: str = "apac.anthropic.claude-3-5-sonnet-20240620-v1:0"
+    # Model: Claude 3 Haiku - more readily available without inference profile requirements
+    # Using Haiku for better availability and lower cost
+    bedrock_model_id: str = "anthropic.claude-3-haiku-20240307-v1:0"
     # Embeddings: Titan Text Embeddings V2
     bedrock_embedding_model_id: str = "amazon.titan-embed-text-v2:0"
     bedrock_knowledge_base_id: Optional[str] = None
@@ -42,6 +42,16 @@ class Settings(BaseSettings):
     api_title: str = "TRA System API"
     api_version: str = "1.0.0"
     api_description: str = "Technology Risk Assessment System - Simplified Version"
+    
+    # File and Directory Configuration
+    decision_tree_config_path: str = "backend/config/decision_tree.yaml"
+    session_storage_dir: str = "./sessions"
+    local_kb_dir: str = "backend/local_kb"
+    local_s3_dir: str = "backend/local_s3"
+    s3_session_prefix: str = "sessions"
+    
+    # Development and Testing Configuration
+    test_server_url: str = "http://localhost:8000"
     
     # Security
     jwt_secret_key: str = "your-jwt-secret-key-change-in-production"
@@ -64,6 +74,18 @@ class Settings(BaseSettings):
     class Config:
         env_file = ".env"
         case_sensitive = False
+
+    @property
+    def converse_model_id(self) -> str:
+        """Return a Bedrock Converse-friendly model id derived from configured value."""
+        try:
+            from backend.utils.aws_utils import get_converse_model_id
+            model_id = get_converse_model_id(self.bedrock_model_id, self.bedrock_region)
+            return model_id
+        except Exception as e:
+            import logging
+            logging.getLogger(__name__).warning(f"Error converting model ID: {e}")
+            return self.bedrock_model_id
 
 
 # Global settings instance
